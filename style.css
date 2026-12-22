@@ -386,6 +386,19 @@ body {
 
 }
 
+.weather-container {
+    width: 100%;
+    overflow: hidden;
+    border-radius: 0 18px 18px 0;
+}
+
+.weather-container iframe {
+    display: block;
+    width: 100%;
+    min-height: 700px;
+    border: 0;
+}
+
 
 /* =========================================================
    LCARS HEADER
@@ -495,6 +508,60 @@ body {
 
 }
 
+/* =========================================================
+   SYSTEM CLOCK
+   ========================================================= */
+
+.system-time {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: flex-end;
+
+    line-height: 1;
+
+}
+
+
+.time-label {
+
+    font-size: 0.55rem;
+
+    letter-spacing: 0.18em;
+
+    color: var(--lcars-muted);
+
+    margin-bottom: 6px;
+
+}
+
+
+#clock {
+
+    font-size: 1.25rem;
+
+    font-weight: bold;
+
+    letter-spacing: 0.08em;
+
+    color: #050505;
+
+}
+
+
+.system-date {
+
+    margin-top: 7px;
+
+    font-size: 0.65rem;
+
+    letter-spacing: 0.15em;
+
+    color: #050505;
+
+}
 
 /* =========================================================
    CARDS
@@ -808,26 +875,168 @@ p {
 
 }
 
-.bones {
-   background: var(--lcars-red);
+/* =========================================================
+   WEATHER LOCATION BUTTONS
+   ========================================================= */
 
-    color: #fff;
+.weather-locations {
+
+    display: flex;
+
+    flex-wrap: wrap;
+
+    gap: 10px;
+
+}
+
+
+.weather-location {
+
+    border: none;
+
+    background: var(--lcars-purple);
+
+    color: #050505;
+
+    padding: 12px 22px;
+
+    font-family: inherit;
+
+    font-size: 0.75rem;
+
+    font-weight: bold;
+
+    letter-spacing: 0.08em;
+
+    cursor: pointer;
+
+    border-radius:
+        0
+        18px
+        18px
+        0;
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
+
+}
+
+
+.weather-location:hover {
+
+    background: var(--lcars-peach);
+
+}
+
+
+.weather-location.active {
+
+    background: var(--lcars-orange);
+
+}
+
+
+.weather-location:active {
+
+    transform: translateY(1px);
+
 }
 
 /* =========================================================
-   CALENDAR
+   WEATHER CURRENT LOCATION
    ========================================================= */
-.calendar-container {
-    width: 100%;
-    overflow: hidden;
-    border-radius: 0 18px 18px 0;
+
+.weather-current-location {
+
+    margin-top: 18px;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    font-size: 0.7rem;
+
+    letter-spacing: 0.12em;
+
 }
 
-.calendar-container iframe {
-    display: block;
-    width: 100%;
-    min-height: 700px;
-    border: 0;
+
+.weather-current-location span {
+
+    color: var(--lcars-muted);
+
+}
+
+
+.weather-current-location strong {
+
+    color: var(--lcars-orange);
+
+}
+
+/* =========================================================
+   SESSION DOCUMENT GRID
+   ========================================================= */
+
+.session-grid {
+
+    display: grid;
+
+    grid-template-columns: repeat(5, 1fr);
+
+    gap: 10px;
+
+    margin-top: 20px;
+
+}
+
+
+.session-button {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    min-height: 50px;
+
+    padding: 10px;
+
+    background: var(--lcars-purple);
+
+    color: #050505;
+
+    text-decoration: none;
+
+    font-size: 0.75rem;
+
+    font-weight: bold;
+
+    letter-spacing: 0.08em;
+
+    border-radius:
+        0
+        14px
+        14px
+        0;
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
+
+}
+
+
+.session-button:hover {
+
+    background: var(--lcars-peach);
+
+    transform: translateX(3px);
+
 }
 
 /* =========================================================
@@ -916,6 +1125,67 @@ p {
 
 }
 
+/* =========================================================
+   COURSE RESOURCE BUTTONS
+   ========================================================= */
+
+.resource-buttons {
+
+    display: flex;
+
+    flex-wrap: wrap;
+
+    gap: 10px;
+
+    margin-top: 20px;
+
+}
+
+
+.resource-button {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    min-height: 45px;
+
+    padding: 10px 24px;
+
+    background: var(--lcars-blue);
+
+    color: #050505;
+
+    text-decoration: none;
+
+    font-size: 0.75rem;
+
+    font-weight: bold;
+
+    letter-spacing: 0.08em;
+
+    border-radius:
+        0
+        14px
+        14px
+        0;
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
+
+}
+
+
+.resource-button:hover {
+
+    background: var(--lcars-peach);
+
+    transform: translateX(3px);
+
+}
 
 /* =========================================================
    FOOTER
@@ -994,6 +1264,7 @@ p {
 
 @media (max-width: 900px) {
 
+
     /* HAMBURGER */
 
     .menu-icon {
@@ -1023,9 +1294,13 @@ p {
         background: var(--lcars-orange);
 
         border-radius:
+
             0
+
             8px
+
             8px
+
             0;
 
     }
@@ -1046,7 +1321,7 @@ p {
 
     /* SIDEBAR */
 
-    .sidebar {
+   .sidebar {
 
         width: 270px;
 
@@ -1069,6 +1344,17 @@ p {
 
         z-index: 1500;
 
+}
+    .sidebar-footer {
+
+        position: static;
+
+        margin: 20px 18px 0;
+
+        padding-top: 15px;
+
+        padding-bottom: 30px;
+
     }
 
 
@@ -1077,15 +1363,6 @@ p {
     + .sidebar {
 
         transform: translateX(0);
-
-    }
-
-
-    /* SIDEBAR NAVIGATION */
-
-    .nav {
-
-        padding-bottom: 40px;
 
     }
 
@@ -1099,8 +1376,11 @@ p {
         width: 100%;
 
         padding:
+
             80px
+
             20px
+
             40px;
 
     }
@@ -1133,9 +1413,13 @@ p {
     .header-code {
 
         border-radius:
+
             0
+
             18px
+
             18px
+
             0;
 
     }
@@ -1146,13 +1430,20 @@ p {
         align-self: flex-end;
 
         border-radius:
+
             0
+
             18px
+
             18px
+
             0;
 
     }
 
+    .system-time {
+    align-items: flex-end;
+}
 
     /* CARDS */
 
@@ -1187,6 +1478,13 @@ p {
 
     }
 
+    /* DOC BUTTONS */
+    .session-grid {
+
+        grid-template-columns: repeat(3, 1fr);
+
+    }
+
 }
 
 
@@ -1195,6 +1493,7 @@ p {
    ========================================================= */
 
 @media (max-width: 500px) {
+
 
     .content {
 
@@ -1241,27 +1540,19 @@ p {
 
     }
 
-}
+    .session-grid {
 
-/* =========================================================
-   MOBILE SIDEBAR FOOTER
-   ========================================================= */
-
-@media (max-width: 900px) {
-
-    .sidebar-footer {
-
-        position: static;
-
-        margin:
-            20px
-            18px
-            0;
-
-        padding-top: 15px;
-
-        padding-bottom: 30px;
+        grid-template-columns: repeat(2, 1fr);
 
     }
+
+    .session-button {
+
+        min-height: 48px;
+
+        font-size: 0.7rem;
+
+    }
+
 
 }
