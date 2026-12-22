@@ -89,7 +89,7 @@
             <div class="calendar-container">
 
                 <iframe
-                    src="https://calendar.google.com/calendar/embed?src=ezepatt%40gmail.com&ctz=America%2FNew_York" style="border: 0" width="800" height="600" frameborder="0" scrolling="no"
+                    src="https://calendar.google.com/calendar/embed?src=ezepatt%40gmail.com&ctz=America%2FNew_York"
                     style="border: 0"
                     width="100%"
                     height="700"
@@ -120,6 +120,62 @@
     </main>
 
 </div>
+   <script>
 
+        /* =========================================================
+        LCARS SYSTEM CLOCK
+        ========================================================= */
+
+        function updateClock() {
+
+            const now = new Date();
+
+
+            /* TIME */
+
+            const time = now.toLocaleTimeString("en-US", {
+
+                hour: "numeric",
+
+                minute: "2-digit",
+
+                second: "2-digit"
+
+            });
+
+
+            /* DATE */
+
+            const date = now.toLocaleDateString("en-US", {
+
+                month: "long",
+
+                day: "numeric",
+
+                year: "numeric"
+
+            });
+
+
+            /* UPDATE DISPLAY */
+
+            document.getElementById("clock").textContent = time;
+
+            document.getElementById("date").textContent =
+                date.toUpperCase();
+
+        }
+
+
+        /* INITIAL UPDATE */
+
+        updateClock();
+
+
+        /* UPDATE EVERY SECOND */
+
+        setInterval(updateClock, 1000);
+
+        </script>
 </body>
 </html>
