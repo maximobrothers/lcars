@@ -228,6 +228,63 @@ weatherButtons.forEach(button => {
 });
 
 </script>
+       <script>
+
+        /* =========================================================
+        LCARS SYSTEM CLOCK
+        ========================================================= */
+
+        function updateClock() {
+
+            const now = new Date();
+
+
+            /* TIME */
+
+            const time = now.toLocaleTimeString("en-US", {
+
+                hour: "numeric",
+
+                minute: "2-digit",
+
+                second: "2-digit"
+
+            });
+
+
+            /* DATE */
+
+            const date = now.toLocaleDateString("en-US", {
+
+                month: "long",
+
+                day: "numeric",
+
+                year: "numeric"
+
+            });
+
+
+            /* UPDATE DISPLAY */
+
+            document.getElementById("clock").textContent = time;
+
+            document.getElementById("date").textContent =
+                date.toUpperCase();
+
+        }
+
+
+        /* INITIAL UPDATE */
+
+        updateClock();
+
+
+        /* UPDATE EVERY SECOND */
+
+        setInterval(updateClock, 1000);
+
+        </script>
 
 </body>
 </html>
