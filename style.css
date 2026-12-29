@@ -1417,6 +1417,16 @@ p {
 
 }
 
+/* FORCE LCARS CLOCK AND DATE COLORS */
+.status-clock-content #clock {
+    color: #f5a65b !important;
+    font-size: clamp(1.8rem, 3vw, 2.8rem);
+    font-weight: bold;
+}
+
+.status-clock-content #date {
+    color: #f7c68b !important;
+}
 
 /* =========================================================
    MOBILE MENU
