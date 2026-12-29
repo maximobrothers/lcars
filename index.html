@@ -89,22 +89,58 @@
 
         </section>
 
-                <!-- CLOCK -->
-        <section class="card">
-
-            <div class="card-header">
-                <div class="card-tab purple"></div>
-                <span>TIME & DATE</span>
-            </div>
-
-        <h1>   <div class="system-time">
-                    <span id="clock">--:--</span>
+             <!-- =========================================================
+             LOCAL SYSTEM STATUS
+            ========================================================= -->
+            
+            <section class="split-container status-container">
+            
+                <!-- LEFT: CLOCK & DATE -->
+            
+                <div class="status-panel clock-panel">
+            
+                    <div class="status-panel-label">
+                        LOCAL TIME & DATE
+                    </div>
+            
+                    <div class="status-clock-content">
+            
+                        <div id="clock">--:--</div>
+            
+                        <div id="date">--- --, ----</div>
+            
+                    </div>
+            
                 </div>
-
-                <div class="system-date">
-                    <span id="date">--- --, ----</span>
-                </div>  </h1>       
-        </section>
+            
+            
+                <!-- RIGHT: WEATHER -->
+            
+                <div class="status-panel weather-panel">
+            
+                    <div class="status-panel-label">
+                        LOCAL WEATHER
+                    </div>
+            
+                    <div class="weather-content">
+            
+                        <div class="temperature">
+                            <span id="temperature">--</span>°F
+                        </div>
+            
+                        <div class="humidity">
+                            HUMIDITY: <span id="humidity">--</span>%
+                        </div>
+            
+                        <div class="weather-description" id="weather-description">
+                            ACQUIRING WEATHER DATA
+                        </div>
+            
+                    </div>
+            
+                </div>
+            
+            </section>
 
       
         <!-- FOOTER -->
@@ -124,62 +160,163 @@
 
 </div>
 
-        <script>
+      <script>
 
-        /* =========================================================
-        LCARS SYSTEM CLOCK
-        ========================================================= */
+/* =========================================================
+   LCARS SYSTEM CLOCK
+========================================================= */
 
-        function updateClock() {
+function updateClock() {
 
-            const now = new Date();
+    const now = new Date();
 
+    const time = now.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        second: "2-digit"
+    });
 
-            /* TIME */
+    const date = now.toLocaleDateString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric"
+    });
 
-            const time = now.toLocaleTimeString("en-US", {
+    document.getElementById("clock").textContent = time;
 
-                hour: "numeric",
+    document.getElementById("date").textContent =
+        date.toUpperCase();
 
-                minute: "2-digit",
+}
 
-                second: "2-digit"
+updateClock();
 
-            });
-
-
-            /* DATE */
-
-            const date = now.toLocaleDateString("en-US", {
-
-                month: "long",
-
-                day: "numeric",
-
-                year: "numeric"
-
-            });
+setInterval(updateClock, 1000);
 
 
-            /* UPDATE DISPLAY */
+/* =========================================================
+   LCARS LOCAL WEATHER
+========================================================= */
 
-            document.getElementById("clock").textContent = time;
+function getWeather() {
 
-            document.getElementById("date").textContent =
-                date.toUpperCase();
+    const description =
+        document.getElementById("weather-description");
+
+    if (!navigator.geolocation) {
+
+        description.textContent =
+            "LOCATION SERVICES UNAVAILABLE";
+
+        return;
+
+    }
+
+    navigator.geolocation.getCurrentPosition(
+
+        async function(position) {
+
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+
+            try {
+
+                const url =
+                    `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code&temperature_unit=fahrenheit`;
+
+                const response = await fetch(url);
+
+                if (!response.ok) {
+                    throw new Error("Weather request failed");
+                }
+
+                const data = await response.json();
+
+                document.getElementById("temperature")
+                    .textContent =
+                    Math.round(data.current.temperature_2m);
+
+                document.getElementById("humidity")
+                    .textContent =
+                    data.current.relative_humidity_2m;
+
+                description.textContent =
+                    "LOCAL CONDITIONS: " +
+                    getWeatherDescription(
+                        data.current.weather_code
+                    ).toUpperCase();
+
+            }
+
+            catch(error) {
+
+                description.textContent =
+                    "WEATHER DATA UNAVAILABLE";
+
+                console.error(error);
+
+            }
+
+        },
+
+        function(error) {
+
+            description.textContent =
+                "LOCATION ACCESS DENIED";
+
+            console.error(error);
 
         }
 
+    );
 
-        /* INITIAL UPDATE */
-
-        updateClock();
+}
 
 
-        /* UPDATE EVERY SECOND */
+/* WEATHER CONDITION TRANSLATION */
 
-        setInterval(updateClock, 1000);
+function getWeatherDescription(code) {
 
-        </script>
+    if (code === 0) return "Clear Sky";
+
+    if ([1, 2, 3].includes(code))
+        return "Partly Cloudy";
+
+    if ([45, 48].includes(code))
+        return "Fog";
+
+    if ([51, 53, 55, 56, 57].includes(code))
+        return "Drizzle";
+
+    if ([61, 63, 65, 66, 67].includes(code))
+        return "Rain";
+
+    if ([71, 73, 75, 77].includes(code))
+        return "Snow";
+
+    if ([80, 81, 82].includes(code))
+        return "Rain Showers";
+
+    if ([85, 86].includes(code))
+        return "Snow Showers";
+
+    if ([95, 96, 99].includes(code))
+        return "Thunderstorms";
+
+    return "Conditions Unknown";
+
+}
+
+
+/* INITIAL WEATHER UPDATE */
+
+getWeather();
+
+
+/* REFRESH WEATHER EVERY 15 MINUTES */
+
+setInterval(getWeather, 15 * 60 * 1000);
+
+</script>
 </body>
 </html>
