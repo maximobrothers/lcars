@@ -310,7 +310,43 @@ function getWeatherDescription(code) {
 
 /* INITIAL WEATHER UPDATE */
 
+async function getWeather() {
+    const description = document.getElementById("weather-description");
+
+    // Approximate location: Reynoldsville, Pennsylvania
+    const lat = 41.10;
+    const lon = -78.89;
+
+    try {
+        const url =
+            `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code&temperature_unit=fahrenheit`;
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("Weather request failed");
+        }
+
+        const data = await response.json();
+
+        document.getElementById("temperature").textContent =
+            Math.round(data.current.temperature_2m);
+
+        document.getElementById("humidity").textContent =
+            data.current.relative_humidity_2m;
+
+        description.textContent =
+            "LOCAL CONDITIONS: " +
+            getWeatherDescription(data.current.weather_code).toUpperCase();
+
+    } catch (error) {
+        description.textContent = "WEATHER DATA UNAVAILABLE";
+        console.error(error);
+    }
+}
+
 getWeather();
+setInterval(getWeather, 15 * 60 * 1000);
 
 
 /* REFRESH WEATHER EVERY 15 MINUTES */
