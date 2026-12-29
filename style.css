@@ -1291,6 +1291,14 @@ p {
 
 }
 
+.weather-location {
+    margin-top: 15px;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: var(--lcars-blue);
+    font-weight: bold;
+}
+
 
 /* MOBILE */
 
