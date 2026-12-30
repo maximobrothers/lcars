@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recipes // 2030 Home</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="recipes.css">
+</head>
+<body>
+<div class="layout">
+
+    <input type="checkbox" id="menu-toggle">
+
+    <label for="menu-toggle" class="menu-icon" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+    </label>
+
+    <nav class="sidebar">
+        <div class="lcars-label"><span>2030</span></div>
+        <div class="nav-section">
+            <div class="section-title">PRIMARY SYSTEMS</div>
+            <a href="index.html" class="nav-link"><div class="nav-bar"></div><span>HOME</span></a>
+            <a href="CALENDAR.html" class="nav-link"><div class="nav-bar"></div><span>Calendar</span></a>
+            <a href="WEATHER.html" class="nav-link"><div class="nav-bar"></div><span>Weather</span></a>
+            <a href="RECIPES.html" class="nav-link active"><div class="nav-bar"></div><span>Recipes</span></a>
+        </div>
+    </nav>
+
+    <main class="content">
+        <header class="lcars-header">
+            <div class="header-left"></div>
+            <div class="header-right">
+                <div class="system-time"><span id="clock">--:--:--</span></div>
+                <div class="system-date"><span id="date">--- --, ----</span></div>
+            </div>
+        </header>
+
+        <section class="card recipe-category-card">
+            <div class="card-header">
+                <div class="card-tab orange"></div>
+                <span>RECIPE CATEGORIES</span>
+            </div>
+            <div id="category-buttons" class="weather-locations" aria-label="Filter recipes by category">
+                <button class="weather-location active" data-category="all">ALL RECIPES</button>
+            </div>
+            <div class="weather-current-location">
+                <span>ACTIVE CATEGORY</span>
+                <strong id="active-category">ALL RECIPES</strong>
+            </div>
+        </section>
+
+        <section id="recipe-list-view" class="card">
+            <div class="card-header">
+                <div class="card-tab purple"></div>
+                <span>RECIPE DATABASE</span>
+            </div>
+
+            <div class="recipe-list-heading">
+                <div>
+                    <h1>Available Recipes</h1>
+                    <p id="recipe-count" class="recipe-subtitle">Loading recipe database...</p>
+                </div>
+                <div class="recipe-page-status" id="page-status">PAGE 1</div>
+            </div>
+
+            <div id="recipe-list" class="recipe-list" aria-label="Recipes"></div>
+
+            <div class="recipe-pagination">
+                <button id="previous-page" class="recipe-action secondary" type="button" disabled>PREVIOUS</button>
+                <span id="page-number">PAGE 1 / 1</span>
+                <button id="next-page" class="recipe-action secondary" type="button" disabled>NEXT</button>
+            </div>
+
+            <div class="recipe-open-row">
+                <div id="selection-status" class="selection-status">SELECT A RECIPE TO CONTINUE</div>
+                <button id="open-recipe" class="recipe-action primary" type="button" disabled>OPEN SELECTED RECIPE</button>
+            </div>
+        </section>
+
+        <section id="recipe-detail-view" class="card recipe-detail-card" hidden>
+            <div class="card-header">
+                <div class="card-tab orange"></div>
+                <span>RECIPE FILE // <span id="detail-id">---</span></span>
+            </div>
+
+            <button id="back-to-list" class="recipe-action secondary back-button" type="button">← BACK TO RECIPES</button>
+
+            <div class="recipe-detail-heading">
+                <div>
+                    <div id="detail-category" class="detail-category">CATEGORY</div>
+                    <h1 id="detail-name">Recipe Name</h1>
+                    <p id="detail-description" class="recipe-subtitle"></p>
+                </div>
+                <img id="detail-image" class="recipe-image" alt="" hidden>
+            </div>
+
+            <div class="recipe-meta">
+                <div><span>SERVINGS</span><strong id="detail-servings">—</strong></div>
+                <div><span>PREP TIME</span><strong id="detail-prep">—</strong></div>
+                <div><span>COOK TIME</span><strong id="detail-cook">—</strong></div>
+            </div>
+
+            <div class="recipe-detail-grid">
+                <section class="recipe-detail-panel ingredients-panel">
+                    <h2>Ingredients</h2>
+                    <ul id="detail-ingredients"></ul>
+                </section>
+                <section class="recipe-detail-panel procedure-panel">
+                    <h2>Procedure</h2>
+                    <ol id="detail-procedure"></ol>
+                </section>
+            </div>
+        </section>
+
+        <div id="load-error" class="recipe-error" role="alert" hidden>
+            RECIPE DATABASE COULD NOT BE LOADED. Check that recipes.json is in the same folder and that the page is being served through HTTP.
+        </div>
+
+        <footer class="lcars-footer">
+            <div class="footer-bar"></div>
+            <span>2030 Home // LCARS</span>
+            <div class="footer-bar small"></div>
+        </footer>
+    </main>
+</div>
+
+<script>
+/* =========================================================
+   RECIPE DATABASE
+   Recipes are stored separately in recipes.json.
+   ========================================================= */
+
+const RECIPES_PER_PAGE = 8;
+
+let allRecipes = [];
+let activeCategory = "all";
+let currentPage = 1;
+let selectedRecipeId = null;
+
+const categoryButtons = document.getElementById("category-buttons");
+const recipeList = document.getElementById("recipe-list");
+const recipeCount = document.getElementById("recipe-count");
+const pageNumber = document.getElementById("page-number");
+const pageStatus = document.getElementById("page-status");
+const previousPageButton = document.getElementById("previous-page");
+const nextPageButton = document.getElementById("next-page");
+const openRecipeButton = document.getElementById("open-recipe");
+const selectionStatus = document.getElementById("selection-status");
+const listView = document.getElementById("recipe-list-view");
+const detailView = document.getElementById("recipe-detail-view");
+
+async function loadRecipes() {
+    try {
+        const response = await fetch("recipes.json", { cache: "no-store" });
+        if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+        }
+
+        const data = await response.json();
+        if (!Array.isArray(data)) {
+            throw new Error("recipes.json must contain an array of recipes.");
+        }
+
+        allRecipes = data;
+        buildCategoryButtons();
+        renderRecipeList();
+    } catch (error) {
+        console.error("Recipe database error:", error);
+        document.getElementById("load-error").hidden = false;
+        recipeCount.textContent = "DATABASE OFFLINE";
+    }
+}
+
+function buildCategoryButtons() {
+    const categories = [...new Set(
+        allRecipes
+            .map(recipe => recipe.category)
+            .filter(category => typeof category === "string" && category.trim())
+    )].sort((a, b) => a.localeCompare(b));
+
+    categoryButtons.innerHTML = "";
+
+    const allButton = makeCategoryButton("ALL RECIPES", "all");
+    categoryButtons.appendChild(allButton);
+
+    categories.forEach(category => {
+        categoryButtons.appendChild(makeCategoryButton(category.toUpperCase(), category));
+    });
+}
+
+function makeCategoryButton(label, category) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "weather-location" + (category === activeCategory ? " active" : "");
+    button.dataset.category = category;
+    button.textContent = label;
+
+    button.addEventListener("click", () => {
+        activeCategory = category;
+        currentPage = 1;
+        selectedRecipeId = null;
+        updateCategoryButtons();
+        renderRecipeList();
+    });
+
+    return button;
+}
+
+function updateCategoryButtons() {
+    categoryButtons.querySelectorAll(".weather-location").forEach(button => {
+        button.classList.toggle("active", button.dataset.category === activeCategory);
+    });
+
+    document.getElementById("active-category").textContent =
+        activeCategory === "all" ? "ALL RECIPES" : activeCategory.toUpperCase();
+}
+
+function getFilteredRecipes() {
+    if (activeCategory === "all") return allRecipes;
+    return allRecipes.filter(recipe =>
+        recipe.category.toLowerCase() === activeCategory.toLowerCase()
+    );
+}
+
+function renderRecipeList() {
+    const filteredRecipes = getFilteredRecipes();
+    const totalPages = Math.max(1, Math.ceil(filteredRecipes.length / RECIPES_PER_PAGE));
+
+    if (currentPage > totalPages) currentPage = totalPages;
+
+    const start = (currentPage - 1) * RECIPES_PER_PAGE;
+    const visibleRecipes = filteredRecipes.slice(start, start + RECIPES_PER_PAGE);
+
+    recipeList.innerHTML = "";
+
+    if (visibleRecipes.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "recipe-empty";
+        empty.textContent = "NO RECIPES FOUND IN THIS CATEGORY";
+        recipeList.appendChild(empty);
+    } else {
+        visibleRecipes.forEach(recipe => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "recipe-list-item";
+            button.classList.toggle("selected", recipe.id === selectedRecipeId);
+            button.setAttribute("aria-pressed", recipe.id === selectedRecipeId ? "true" : "false");
+
+            const name = document.createElement("span");
+            name.className = "recipe-item-name";
+            name.textContent = recipe.name;
+
+            const category = document.createElement("span");
+            category.className = "recipe-item-category";
+            category.textContent = recipe.category || "UNCATEGORIZED";
+
+            const marker = document.createElement("span");
+            marker.className = "recipe-item-marker";
+            marker.textContent = recipe.id === selectedRecipeId ? "SELECTED" : "OPEN";
+
+            button.append(name, category, marker);
+
+            button.addEventListener("click", () => {
+                selectedRecipeId = recipe.id;
+                renderRecipeList();
+            });
+
+            recipeList.appendChild(button);
+        });
+    }
+
+    recipeCount.textContent = filteredRecipes.length +
+        (filteredRecipes.length === 1 ? " RECIPE" : " RECIPES") +
+        " // SHOWING " + (filteredRecipes.length ? start + 1 : 0) +
+        "–" + Math.min(start + RECIPES_PER_PAGE, filteredRecipes.length);
+
+    pageNumber.textContent = "PAGE " + currentPage + " / " + totalPages;
+    pageStatus.textContent = "PAGE " + currentPage;
+    previousPageButton.disabled = currentPage <= 1;
+    nextPageButton.disabled = currentPage >= totalPages;
+
+    const selectedRecipe = allRecipes.find(recipe => recipe.id === selectedRecipeId);
+    openRecipeButton.disabled = !selectedRecipe;
+    selectionStatus.textContent = selectedRecipe
+        ? "SELECTED: " + selectedRecipe.name.toUpperCase()
+        : "SELECT A RECIPE TO CONTINUE";
+}
+
+previousPageButton.addEventListener("click", () => {
+    if (currentPage > 1) {
+        currentPage--;
+        selectedRecipeId = null;
+        renderRecipeList();
+    }
+});
+
+nextPageButton.addEventListener("click", () => {
+    const totalPages = Math.ceil(getFilteredRecipes().length / RECIPES_PER_PAGE);
+    if (currentPage < totalPages) {
+        currentPage++;
+        selectedRecipeId = null;
+        renderRecipeList();
+    }
+});
+
+openRecipeButton.addEventListener("click", () => {
+    const recipe = allRecipes.find(item => item.id === selectedRecipeId);
+    if (recipe) showRecipe(recipe);
+});
+
+document.getElementById("back-to-list").addEventListener("click", () => {
+    detailView.hidden = true;
+    listView.hidden = false;
+});
+
+function showRecipe(recipe) {
+    document.getElementById("detail-id").textContent = recipe.id || "---";
+    document.getElementById("detail-category").textContent = (recipe.category || "UNCATEGORIZED").toUpperCase();
+    document.getElementById("detail-name").textContent = recipe.name || "Unnamed Recipe";
+    document.getElementById("detail-description").textContent = recipe.description || "";
+    document.getElementById("detail-servings").textContent = recipe.servings || "—";
+    document.getElementById("detail-prep").textContent = recipe.prepTime || "—";
+    document.getElementById("detail-cook").textContent = recipe.cookTime || "—";
+
+    const image = document.getElementById("detail-image");
+    if (recipe.image) {
+        image.src = recipe.image;
+        image.alt = recipe.name || "Recipe image";
+        image.hidden = false;
+        image.onerror = () => { image.hidden = true; };
+    } else {
+        image.removeAttribute("src");
+        image.hidden = true;
+    }
+
+    const ingredients = document.getElementById("detail-ingredients");
+    ingredients.innerHTML = "";
+    (recipe.ingredients || []).forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        ingredients.appendChild(li);
+    });
+
+    const procedure = document.getElementById("detail-procedure");
+    procedure.innerHTML = "";
+    (recipe.procedure || []).forEach(step => {
+        const li = document.createElement("li");
+        li.textContent = step;
+        procedure.appendChild(li);
+    });
+
+    listView.hidden = true;
+    detailView.hidden = false;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* =========================================================
+   LCARS SYSTEM CLOCK
+   ========================================================= */
+
+function updateClock() {
+    const now = new Date();
+
+    document.getElementById("clock").textContent =
+        now.toLocaleTimeString("en-US", {
+            hour: "numeric",
+            minute: "2-digit",
+            second: "2-digit"
+        });
+
+    document.getElementById("date").textContent =
+        now.toLocaleDateString("en-US", {
+            month: "long",
+            day: "numeric",
+            year: "numeric"
+        }).toUpperCase();
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+loadRecipes();
+</script>
+</body>
+</html>

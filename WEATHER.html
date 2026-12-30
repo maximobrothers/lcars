@@ -31,22 +31,10 @@
 
          <div class="nav-section">
             <div class="section-title">PRIMARY SYSTEMS</div>
-
-            <a href="index.html" class="nav-link">
-                <div class="nav-bar"></div>
-                <span>HOME</span>
-            </a>
-
-            <a href="CALENDAR.html" class="nav-link">
-                <div class="nav-bar"></div>
-                <span>Calendar</span>
-            </a>
-
-            <a href="WEATHER.html" class="nav-link active">
-                <div class="nav-bar"></div>
-                <span>Weather</span>
-            </a>
-         
+            <a href="index.html" class="nav-link"><div class="nav-bar"></div><span>HOME</span></a>
+            <a href="CALENDAR.html" class="nav-link"><div class="nav-bar"></div><span>Calendar</span></a>
+            <a href="WEATHER.html" class="nav-link active"><div class="nav-bar"></div><span>Weather</span></a>
+            <a href="RECIPES.html" class="nav-link"><div class="nav-bar"></div><span>Recipes</span></a>
         </div>
 
     </nav>
@@ -88,7 +76,7 @@
             <div class="weather-locations">
           
             <button
-                class="weather-location active"
+                class="weather-location"
                 data-lat="40.3215"
                 data-lon="-79.3839"
                 data-name="LATROBE, PA">
@@ -121,7 +109,7 @@
 
                 <iframe
                     id="windy-map"
-                    src="https://embed.windy.com/embed2.html?lat=40.3215&lon=-79.3839&detailLat=40.3215&detailLon=-79.3839&zoom=11&level=surface&overlay=radar&product=radar&menu=true&message=true&marker=true&calendar=now&pressure=false&type=map&location=coordinates&detail=true&metricWind=mph&metricTemp=F&metricRain=in&radarRange=-1"
+                    src="https://embed.windy.com/embed2.html?lat=40.2406&lon=-79.5764&detailLat=40.2406&detailLon=-79.5764&zoom=10&level=surface&overlay=radar&product=radar&menu=true&message=true&marker=true&calendar=now&pressure=false&type=map&location=coordinates&detail=true&metricWind=mph&metricTemp=F&metricRain=in&radarRange=-1"
                     width="100%"
                     height="700"
                     frameborder="0">
@@ -227,63 +215,7 @@ weatherButtons.forEach(button => {
 
 });
 
-
-
-        /* =========================================================
-        LCARS SYSTEM CLOCK
-        ========================================================= */
-
-        function updateClock() {
-
-            const now = new Date();
-
-
-            /* TIME */
-
-            const time = now.toLocaleTimeString("en-US", {
-
-                hour: "numeric",
-
-                minute: "2-digit",
-
-                second: "2-digit"
-
-            });
-
-
-            /* DATE */
-
-            const date = now.toLocaleDateString("en-US", {
-
-                month: "long",
-
-                day: "numeric",
-
-                year: "numeric"
-
-            });
-
-
-            /* UPDATE DISPLAY */
-
-            document.getElementById("clock").textContent = time;
-
-            document.getElementById("date").textContent =
-                date.toUpperCase();
-
-        }
-
-
-        /* INITIAL UPDATE */
-
-        updateClock();
-
-
-        /* UPDATE EVERY SECOND */
-
-        setInterval(updateClock, 1000);
-
-        </script>
+</script>
 
 </body>
 </html>
