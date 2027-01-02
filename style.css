@@ -1216,7 +1216,7 @@ p {
 
 .status-clock-content #clock {
 
-    font-size: clamp(1.8rem, 3vw, 2.8rem);
+    font-size: clamp(3rem, 5vw, 4.5rem);
 
     font-weight: bold;
 
